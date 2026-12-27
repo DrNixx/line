@@ -27,19 +27,26 @@ object HTTPRequest:
   def isXhrFromEmbed(req: RequestHeader) =
     isXhr(req) && referer(req).exists(_.contains(s"${req.host}/embed/"))
 
-  private val appOrigins = List(
+  private val localAppOrigins = List(
+    "http://localhost",  // android/dev/flutter
+    "https://localhost"  // yandex games
+  )
+
+  private val appOrigins = localAppOrigins ::: List(
     "capacitor://localhost",    // ios
     "ionic://localhost",        // ios
-    "http://localhost",         // android/dev/flutter
-    "https://localhost",        // yandex games
-    "https://app-218606.games", // yandex games
+    "https://app-218606.games", // yandex games (старый хост)
+    "https://app-218606.cdn.games.yandex.net",    // yandex games (CDN)
+    "https://app-218606.games.s3.yandex.net",     // yandex games (S3)
     "https://games.friday.ru"   // friday games
   )
 
   def appOrigin(req: RequestHeader): Option[String] =
     origin(req).filter: reqOrigin =>
-      appOrigins.exists: appOrigin =>
-        reqOrigin == appOrigin || reqOrigin.startsWith(s"$appOrigin")
+      appOrigins.contains(reqOrigin) ||
+        // Для локальной разработки разрешаем любой порт localhost, но не
+        // localhost.attacker.example (поэтому обязателен разделитель ':').
+        localAppOrigins.exists(prefix => reqOrigin.startsWith(s"${prefix}:"))
 
   def isApi(req: RequestHeader)      = req.path.startsWith("/api/")
   def isApiOrApp(req: RequestHeader) = isApi(req) || appOrigin(req).isDefined
