@@ -28,17 +28,17 @@ object HTTPRequest:
     isXhr(req) && referer(req).exists(_.contains(s"${req.host}/embed/"))
 
   private val localAppOrigins = List(
-    "http://localhost",  // android/dev/flutter
-    "https://localhost"  // yandex games
+    "http://localhost", // android/dev/flutter
+    "https://localhost" // yandex games
   )
 
   private val appOrigins = localAppOrigins ::: List(
-    "capacitor://localhost",    // ios
-    "ionic://localhost",        // ios
-    "https://app-218606.games", // yandex games (старый хост)
-    "https://app-218606.cdn.games.yandex.net",    // yandex games (CDN)
-    "https://app-218606.games.s3.yandex.net",     // yandex games (S3)
-    "https://games.friday.ru"   // friday games
+    "capacitor://localhost",                   // ios
+    "ionic://localhost",                       // ios
+    "https://app-218606.games",                // yandex games (старый хост)
+    "https://app-218606.cdn.games.yandex.net", // yandex games (CDN)
+    "https://app-218606.games.s3.yandex.net",  // yandex games (S3)
+    "https://games.friday.ru"                  // friday games
   )
 
   def appOrigin(req: RequestHeader): Option[String] =
